@@ -1,0 +1,8 @@
+{
+  "name": "Scalenow Store Builder",
+  "description": "No-code vendor storefront builder with live preview, multi-template customization, Bangla/English localization, and Gemini AI design assistant.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
