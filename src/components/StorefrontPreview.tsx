@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
   Check,
@@ -55,6 +55,8 @@ interface StorefrontPreviewProps {
   onSelectElement?: (target: SelectedElementTarget) => void;
   onOpenAiForTarget?: (target: SelectedElementTarget) => void;
   onSelectPage?: (pageId: PageId | null) => void;
+  onClickHeader?: () => void;
+  scrollRequest?: { sectionId: SectionId; seq: number } | null;
   interactiveStandalone?: boolean;
   refreshKey?: number;
 }
@@ -73,9 +75,22 @@ export function StorefrontPreview({
   onSelectElement,
   onOpenAiForTarget,
   onSelectPage,
+  onClickHeader,
+  scrollRequest = null,
   interactiveStandalone = false,
   refreshKey = 0,
 }: StorefrontPreviewProps) {
+  const previewRootRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!scrollRequest || interactiveStandalone) return;
+    const el = previewRootRef.current?.querySelector(
+      `[data-section-id="${scrollRequest.sectionId}"]`
+    );
+    if (el && typeof el.scrollIntoView === 'function') {
+      el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }, [scrollRequest, interactiveStandalone]);
   const lang: Language = config.storeLanguage;
   const isBn = lang === 'bn';
   const isMobile = viewport === 'mobile';
@@ -1791,6 +1806,7 @@ export function StorefrontPreview({
       }`}
     >
       <div
+        ref={previewRootRef}
         className={`${
           interactiveStandalone
             ? 'w-full h-full'
@@ -1830,19 +1846,42 @@ export function StorefrontPreview({
         )}
 
         {/* Storefront Sticky Header */}
-        <div className="relative bg-white border-b border-slate-200 px-4 sm:px-6 h-14 flex items-center justify-between gap-3 shrink-0 z-20">
+        <div
+          onClick={(e) => {
+            if (interactiveStandalone) return;
+            const el = e.target as HTMLElement;
+            if (el.closest('input, button')) return;
+            onClickHeader?.();
+          }}
+          className={`relative bg-white border-b border-slate-200 px-4 sm:px-6 h-14 flex items-center justify-between gap-3 shrink-0 z-20 ${
+            !interactiveStandalone && onClickHeader
+              ? 'cursor-pointer hover:bg-slate-50/70 transition-colors'
+              : ''
+          }`}
+        >
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
-              onClick={() => onSelectPage?.(null)}
+              onClick={() => {
+                onSelectPage?.(null);
+                if (!interactiveStandalone) onClickHeader?.();
+              }}
               className="inline-flex items-center gap-2 whitespace-nowrap shrink-0"
             >
-              <span
-                className="w-7 h-7 rounded-lg text-white text-xs font-extrabold inline-flex items-center justify-center shrink-0"
-                style={{ backgroundColor: primary }}
-              >
-                {config.header.logoText[lang].slice(0, 2).toUpperCase()}
-              </span>
+              {config.header.logoImage ? (
+                <img
+                  src={config.header.logoImage}
+                  alt={config.header.logoText[lang]}
+                  className="w-7 h-7 rounded-lg object-cover border border-slate-200 shrink-0"
+                />
+              ) : (
+                <span
+                  className="w-7 h-7 rounded-lg text-white text-xs font-extrabold inline-flex items-center justify-center shrink-0"
+                  style={{ backgroundColor: primary }}
+                >
+                  {config.header.logoText[lang].slice(0, 2).toUpperCase()}
+                </span>
+              )}
               <span className="text-sm font-bold text-slate-900">
                 {config.header.logoText[lang]}
               </span>

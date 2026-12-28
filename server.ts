@@ -3,10 +3,10 @@ import express from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { GoogleGenAI } from '@google/genai';
-import { ALLOWED_FONTS } from './src/data/fonts';
-import { DEFAULT_SECTION_ORDER, SECTION_TEMPLATES } from './src/data/templates';
-import { applyAiToolCalls } from './src/utils/storeConfigEngine';
-import type { AiToolCall, SelectedElementTarget, StoreConfig } from './src/types/store';
+import { ALLOWED_FONTS } from './src/data/fonts.ts';
+import { DEFAULT_SECTION_ORDER, SECTION_TEMPLATES } from './src/data/templates.ts';
+import { applyAiToolCalls } from './src/utils/storeConfigEngine.ts';
+import type { AiToolCall, SelectedElementTarget, StoreConfig } from './src/types/store.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -370,7 +370,7 @@ app.post('/api/ai-design', async (req, res) => {
 });
 
 async function startServer() {
-  const PORT = 3000;
+  const PORT = Number(process.env.PORT) || 3000;
 
   if (process.env.NODE_ENV !== 'production') {
     const { createServer: createViteServer } = await import('vite');
@@ -382,7 +382,11 @@ async function startServer() {
   } else {
     const distDir = path.resolve(__dirname, 'dist');
     app.use(express.static(distDir));
-    app.get('/{*splat}', (_req, res) => {
+    app.use((req, res, next) => {
+      if (req.method !== 'GET') {
+        next();
+        return;
+      }
       res.sendFile(path.join(distDir, 'index.html'));
     });
   }

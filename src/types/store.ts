@@ -26,6 +26,8 @@ export type PageId =
   | 'terms'
   | 'help';
 
+export type EditorLeftTab = 'design' | 'homepage' | 'pages' | 'settings';
+
 export type InspectorTarget =
   | { kind: 'global' }
   | { kind: 'domain' }
@@ -163,6 +165,7 @@ export interface StoreTheme {
 
 export interface StoreHeaderConfig {
   logoText: Record<Language, string>;
+  logoImage?: string;
   location: Record<Language, string>;
   showSearch: boolean;
   showWishlist: boolean;
